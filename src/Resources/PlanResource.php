@@ -20,6 +20,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use NewTags\FilamentModularSubscriptions\Enums\Interval;
 use NewTags\FilamentModularSubscriptions\FmsPlugin;
@@ -225,7 +226,11 @@ class PlanResource extends Resource
             ->columns([
                 TextColumn::make('trans_name')
                     ->label(__('filament-modular-subscriptions::fms.resources.plan.fields.name'))
-                    ->searchable(),
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereAny(
+                        collect([app()->getLocale(), config('app.fallback_locale')])->unique()->map(fn (string $locale): string => "name->{$locale}")->all(),
+                        'like',
+                        "%{$search}%",
+                    )),
                 TextColumn::make('price')
                     ->label(__('filament-modular-subscriptions::fms.resources.plan.fields.price'))
                     ->getStateUsing(fn ($record) => $record->is_pay_as_you_go ? __('filament-modular-subscriptions::fms.pay_as_you_go') : $record->price . ' ' . config('filament-modular-subscriptions.main_currency'))
