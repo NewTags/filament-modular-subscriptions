@@ -517,6 +517,7 @@ return [
         'mastercard' => 'Mastercard',
         'paddle' => 'Paddle',
         'tap' => 'Tap',
+        'hyperpay' => 'HyperPay',
     ],
     'invoice_status' => [
         'paid' => 'Paid',
@@ -822,7 +823,7 @@ return [
         'proceed_to_payment' => 'Proceed to payment',
         'pay_now' => 'Pay now',
         'step_choose_card' => 'Choose your card',
-        'step_pay_secure' => 'Pay on the secure Tap page',
+        'step_pay_secure' => 'Pay on the secure payment page',
         'step_instant_confirm' => 'Instant subscription confirmation',
         'checkout_failed_title' => 'Payment could not be started',
         'payment_link' => 'Payment Link',
@@ -832,6 +833,14 @@ return [
         'charge_description' => 'Subscription invoice #:id payment',
         'gateways' => [
             'tap' => 'Card / mada (Tap)',
+            'hyperpay' => 'mada / credit card',
+        ],
+        'hyperpay' => [
+            'title' => 'Pay invoice #:id',
+            'intro' => 'Enter your card details. Your bank may ask you to confirm the payment.',
+            'accepted' => 'We accept mada, Visa and Mastercard',
+            'loading' => 'Loading the payment form…',
+            'back' => 'Cancel and go back',
         ],
         'errors' => [
             'online_payment_unavailable' => 'Online payment is currently unavailable. Please use bank transfer or contact support.',

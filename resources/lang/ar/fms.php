@@ -518,6 +518,7 @@ return [
         'mastercard' => 'ماستركارد',
         'paddle' => 'بادل',
         'tap' => 'تاب',
+        'hyperpay' => 'هايبر باي',
     ],
     'invoice_status' => [
         'paid' => 'مدفوع',
@@ -828,7 +829,7 @@ return [
         'proceed_to_payment' => 'متابعة الدفع',
         'pay_now' => 'ادفع الآن',
         'step_choose_card' => 'اختر بطاقتك',
-        'step_pay_secure' => 'ادفع عبر صفحة Tap الآمنة',
+        'step_pay_secure' => 'ادفع عبر صفحة الدفع الآمنة',
         'step_instant_confirm' => 'تأكيد فوري لاشتراكك',
         'checkout_failed_title' => 'تعذر بدء عملية الدفع',
         'payment_link' => 'رابط الدفع',
@@ -838,6 +839,14 @@ return [
         'charge_description' => 'دفع فاتورة الاشتراك رقم :id',
         'gateways' => [
             'tap' => 'بطاقة / مدى (Tap)',
+            'hyperpay' => 'مدى / بطاقة ائتمانية',
+        ],
+        'hyperpay' => [
+            'title' => 'دفع الفاتورة رقم :id',
+            'intro' => 'أدخل بيانات بطاقتك، وقد يطلب منك البنك تأكيد العملية.',
+            'accepted' => 'نقبل مدى وفيزا وماستركارد',
+            'loading' => 'جارٍ تحميل نموذج الدفع…',
+            'back' => 'إلغاء والعودة',
         ],
         'errors' => [
             'online_payment_unavailable' => 'الدفع الإلكتروني غير متاح حالياً. يرجى استخدام التحويل البنكي أو التواصل مع الدعم.',

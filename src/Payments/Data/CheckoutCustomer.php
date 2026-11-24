@@ -9,6 +9,7 @@ final readonly class CheckoutCustomer
         public ?string $email = null,
         public ?string $phoneCountryCode = null,
         public ?string $phoneNumber = null,
+        public ?BillingAddress $billing = null,
     ) {}
 
     public function hasContact(): bool

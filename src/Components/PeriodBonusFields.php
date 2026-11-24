@@ -120,6 +120,7 @@ class PeriodBonusFields
                         ->afterStateUpdated($applyBonus),
                 ]),
             Placeholder::make('period_bonus_timeline')
+                ->label(__('filament-modular-subscriptions::fms.period_bonus.coverage_title'))
                 ->hiddenLabel()
                 ->visible(fn (Get $get): bool => $resolvePlan($get) !== null)
                 ->content(function (Get $get) use ($resolvePlan, $resolveStart, $resolvePaidDays, $resolveAmount): HtmlString {

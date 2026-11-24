@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use NewTags\FilamentModularSubscriptions\Http\Controllers\HyperPayCheckoutController;
 use NewTags\FilamentModularSubscriptions\Http\Controllers\PaymentCallbackController;
 use NewTags\FilamentModularSubscriptions\Http\Controllers\PaymentWebhookController;
 use NewTags\FilamentModularSubscriptions\Http\Controllers\PublicPaymentController;
@@ -18,6 +19,10 @@ Route::post('fms/payments/webhook/{gateway}', PaymentWebhookController::class)
 Route::get('fms/payments/callback/{checkout}', PaymentCallbackController::class)
     ->middleware(['web', 'throttle:30,1'])
     ->name('fms.payments.callback');
+
+Route::get('fms/payments/hyperpay/{checkout}', HyperPayCheckoutController::class)
+    ->middleware(['web', 'throttle:30,1'])
+    ->name('fms.payments.hyperpay');
 
 Route::get('fms/pay/{invoice}', PublicPaymentController::class)
     ->middleware(['web', 'signed', 'throttle:15,1'])

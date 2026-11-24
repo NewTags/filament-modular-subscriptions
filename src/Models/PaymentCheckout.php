@@ -86,6 +86,7 @@ class PaymentCheckout extends Model
             ->whereNull('processed_at')
             ->where('amount', number_format($amount, 2, '.', ''))
             ->where('created_at', '>=', now()->subMinutes(20))
-            ->whereNotNull('checkout_url');
+            ->whereNotNull('checkout_url')
+            ->when($gateway === 'hyperpay', fn (Builder $query): Builder => $query->whereNull('gateway_response'));
     }
 }

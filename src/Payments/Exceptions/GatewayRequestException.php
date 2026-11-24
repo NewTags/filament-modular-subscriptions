@@ -14,6 +14,7 @@ class GatewayRequestException extends PaymentGatewayException
     {
         $description = data_get($response->json(), 'errors.0.description')
             ?? data_get($response->json(), 'message')
+            ?? data_get($response->json(), 'result.description')
             ?? 'Unexpected gateway error';
 
         return new static(sprintf(

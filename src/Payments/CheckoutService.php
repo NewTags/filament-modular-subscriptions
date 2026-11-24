@@ -9,6 +9,7 @@ use NewTags\FilamentModularSubscriptions\Enums\InvoiceStatus;
 use NewTags\FilamentModularSubscriptions\Enums\PaymentCheckoutStatus;
 use NewTags\FilamentModularSubscriptions\Models\Invoice;
 use NewTags\FilamentModularSubscriptions\Models\PaymentCheckout;
+use NewTags\FilamentModularSubscriptions\Payments\Data\BillingAddress;
 use NewTags\FilamentModularSubscriptions\Payments\Data\ChargePayload;
 use NewTags\FilamentModularSubscriptions\Payments\Data\CheckoutCustomer;
 use NewTags\FilamentModularSubscriptions\Payments\Exceptions\CheckoutException;
@@ -147,7 +148,37 @@ class CheckoutService
             email: filled($email) ? $email : null,
             phoneCountryCode: $phoneCountryCode,
             phoneNumber: $phoneNumber,
+            billing: $this->resolveBilling($tenant, $tenantData),
         );
+    }
+
+    /**
+     * @param  array<string, mixed>  $tenantData
+     */
+    protected function resolveBilling(mixed $tenant, array $tenantData): BillingAddress
+    {
+        $street = $tenantData['customerInfo']['address'] ?? null;
+
+        return new BillingAddress(
+            street: filled($street) ? trim((string) $street) : null,
+            city: $this->resolveTenantField($tenant, 'city'),
+            state: $this->resolveTenantField($tenant, 'state'),
+            country: $this->resolveTenantField($tenant, 'country'),
+            postcode: $this->resolveTenantField($tenant, 'postcode'),
+        );
+    }
+
+    protected function resolveTenantField(mixed $tenant, string $key): ?string
+    {
+        $path = config("filament-modular-subscriptions.tenant_fields.{$key}");
+
+        if (blank($path)) {
+            return null;
+        }
+
+        $value = data_get($tenant, $path);
+
+        return filled($value) ? trim((string) $value) : null;
     }
 
     /**

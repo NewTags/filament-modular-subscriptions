@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use NewTags\FilamentModularSubscriptions\Payments\Contracts\PaymentGateway;
 use NewTags\FilamentModularSubscriptions\Payments\Contracts\ResolvesGatewayCredentials;
 use NewTags\FilamentModularSubscriptions\Payments\Data\GatewayCredentials;
+use NewTags\FilamentModularSubscriptions\Payments\Gateways\HyperPay\HyperPayGateway;
 use NewTags\FilamentModularSubscriptions\Payments\Gateways\Tap\TapGateway;
 
 /**
@@ -23,6 +24,7 @@ class PaymentGatewayManager
      */
     protected array $drivers = [
         'tap' => TapGateway::class,
+        'hyperpay' => HyperPayGateway::class,
     ];
 
     /**
