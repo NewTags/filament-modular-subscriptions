@@ -9,6 +9,7 @@ use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentIcon;
 use NewTags\FilamentModularSubscriptions\Commands\MakeModuleCommand;
+use NewTags\FilamentModularSubscriptions\Commands\ReconcileOnlinePayments;
 use NewTags\FilamentModularSubscriptions\Commands\ScheduleInvoiceGeneration;
 use NewTags\FilamentModularSubscriptions\Payments\PaymentGatewayManager;
 use Spatie\LaravelPackageTools\Commands\InstallCommand;
@@ -40,6 +41,7 @@ class ModularSubscriptionsServiceProvider extends PackageServiceProvider
                     $this->commands([
                         MakeModuleCommand::class,
                         ScheduleInvoiceGeneration::class,
+                        ReconcileOnlinePayments::class,
                     ]);
                 }
             });
