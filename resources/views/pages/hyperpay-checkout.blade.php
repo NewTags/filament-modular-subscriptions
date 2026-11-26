@@ -113,7 +113,14 @@
 
         .summary .currency { font-family: 'SaudiRiyal', sans-serif; color: var(--muted); margin-inline-start: 0.25rem; }
 
-        .accepted { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); font-weight: 500; margin-bottom: 0.9rem; }
+        .accepted { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 0.75rem; font-size: 0.8rem; color: var(--muted); font-weight: 500; margin-bottom: 0.9rem; }
+
+        /* Saudi Payments rules: mada first (rightmost in Arabic), at least 60px wide, never smaller than the other schemes, never in a white box. */
+        .accepted .schemes { display: flex; align-items: center; gap: 0.6rem; }
+
+        .accepted .fms-mada-logo { width: 84px; height: auto; display: block; }
+
+        .accepted .schemes .wpwl-brand { display: block; margin: 0; }
 
         .loading { text-align: center; color: var(--placeholder); font-size: 0.85rem; padding: 2rem 0; }
 
@@ -193,31 +200,15 @@
 
         .wpwl-hint { color: var(--error-text) !important; font-size: 0.76rem !important; margin-top: 0.3rem !important; padding: 0 !important; border: 0 !important; background: none !important; }
 
-        .wpwl-group-brand { display: flex !important; align-items: center; gap: 0.75rem; }
+        /* HyperPay's mada script: no card-type dropdown; the detected brand logo sits inside the card number field. */
+        .wpwl-group-brand { display: none !important; }
 
-        .wpwl-group-brand .wpwl-label-brand { flex: none; margin: 0 !important; }
+        .wpwl-wrapper-cardNumber { position: relative; }
 
-        .wpwl-group-brand .wpwl-wrapper-brand { width: auto !important; flex: 1; }
+        .wpwl-wrapper-cardNumber .wpwl-brand-card { position: absolute !important; left: 0.55rem; top: 50%; transform: translateY(-50%) scale(1.15); transform-origin: left center; margin: 0 !important; z-index: 2; pointer-events: none; }
 
-        .wpwl-control-brand {
-            width: 100% !important;
-            max-width: 11rem;
-            min-width: 7.5rem;
-            -webkit-appearance: none !important;
-            appearance: none !important;
-            cursor: pointer;
-            font-weight: 600 !important;
-            padding-inline: 0.75rem 2.25rem !important;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2371717a'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
-            background-repeat: no-repeat !important;
-            background-size: 1.1rem !important;
-            background-position: left 0.65rem center !important;
-        }
 
-        [dir='ltr'] .wpwl-control-brand { background-position: right 0.65rem center !important; }
-
-        .wpwl-group-brand .wpwl-brand { display: block !important; flex: none; margin: 0 !important; margin-inline-start: auto !important; background-color: #fff !important; border-radius: 0.3rem; box-shadow: 0 0 0 0.3rem #fff; }
-
+        
         .wpwl-group-submit { margin: 0.35rem 0 0 !important; }
 
         .wpwl-button-pay {
@@ -246,7 +237,6 @@
             .wpwl-form-card > .wpwl-group-expiry, .wpwl-form-card > .wpwl-group-cvv { width: calc(50% - 0.3rem) !important; }
             .wpwl-control-iframe { padding: 0 0.5rem !important; }
             .wpwl-control { padding: 0 0.6rem !important; }
-            .wpwl-group-brand { gap: 0.5rem; }
         }
 
         .footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--muted); font-weight: 500; }
@@ -270,7 +260,14 @@
             <span class="value">{{ number_format((float) $checkout->amount, 2) }}<span class="currency">{{ $currencySymbol }}</span></span>
         </div>
 
-        <p class="accepted">{{ __('filament-modular-subscriptions::fms.payments.hyperpay.accepted') }}</p>
+        <div class="accepted">
+            <span>{{ __('filament-modular-subscriptions::fms.payments.hyperpay.accepted') }}</span>
+            <span class="schemes">
+                @include('filament-modular-subscriptions::partials.mada-logo', ['wordmark' => 'black'])
+                <span class="wpwl-brand wpwl-brand-card wpwl-brand-VISA" role="img" aria-label="Visa"></span>
+                <span class="wpwl-brand wpwl-brand-card wpwl-brand-MASTER" role="img" aria-label="Mastercard"></span>
+            </span>
+        </div>
 
         <form action="{{ $resultUrl }}" class="paymentWidgets" data-brands="{{ $brands }}">
             <p class="loading">{{ __('filament-modular-subscriptions::fms.payments.hyperpay.loading') }}</p>
@@ -300,6 +297,11 @@
             brandDetection: true,
             brandDetectionType: 'binlist',
             brandDetectionPriority: ['MADA', 'VISA', 'MASTER'],
+            onReady: function () {
+                var brand = document.querySelector('.wpwl-form-card .wpwl-brand-card');
+                var cardNumber = document.querySelector('.wpwl-form-card .wpwl-wrapper-cardNumber');
+                if (brand && cardNumber) { cardNumber.appendChild(brand); }
+            },
             iframeStyles: {
                 'card-number-placeholder': { 'color': @js($theme['placeholder']), 'font-size': '15px', 'font-family': 'Arial, sans-serif', 'text-align': @js($isRtl ? 'right' : 'left') },
                 'cvv-placeholder': { 'color': @js($theme['placeholder']), 'font-size': '15px', 'font-family': 'Arial, sans-serif', 'text-align': @js($isRtl ? 'right' : 'left') },

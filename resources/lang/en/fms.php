@@ -172,7 +172,7 @@ return [
             'choose_method' => 'Choose Payment Method',
             'enter_details' => 'Enter Payment Details',
             'methods' => [
-                'online' => 'Online Payment',
+                'online' => 'mada debit card / credit card',
                 'local' => 'Bank Transfer',
             ],
             'pending_payment_warning' => 'There is a pending payment for this invoice. Please wait for processing or choose a new payment method.',
@@ -497,7 +497,7 @@ return [
         'choose_method' => 'Choose Payment Method',
         'enter_details' => 'Enter Payment Details',
         'methods' => [
-            'online' => 'Online Payment',
+            'online' => 'mada debit card / credit card',
             'local' => 'Bank Transfer',
         ],
         'online_coming_soon' => 'Online payment coming soon!',
@@ -832,13 +832,13 @@ return [
         'payment_link_help' => 'Share this link to pay invoice :id online. The link stays valid for :days days.',
         'charge_description' => 'Subscription invoice #:id payment',
         'gateways' => [
-            'tap' => 'Card / mada (Tap)',
-            'hyperpay' => 'mada / credit card',
+            'tap' => 'mada debit card / credit card (Tap)',
+            'hyperpay' => 'mada debit card / credit card',
         ],
         'hyperpay' => [
             'title' => 'Pay invoice #:id',
             'intro' => 'Enter your card details. Your bank may ask you to confirm the payment.',
-            'accepted' => 'We accept mada, Visa and Mastercard',
+            'accepted' => 'Accepted cards',
             'loading' => 'Loading the payment form…',
             'back' => 'Cancel and go back',
         ],

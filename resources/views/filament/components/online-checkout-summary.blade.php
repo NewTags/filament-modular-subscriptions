@@ -181,6 +181,12 @@
         gap: 0.4rem;
     }
 
+    .fms-cs-brands .fms-cs-mada {
+        width: 60px;
+        height: auto;
+        display: block;
+    }
+
     .fms-cs-brands span {
         font-size: 0.7rem;
         font-weight: 700;
@@ -239,7 +245,7 @@
             </span>
 
             <span class="fms-cs-brands">
-                <span>mada</span>
+                @include('filament-modular-subscriptions::partials.mada-logo', ['wordmark' => 'white', 'class' => 'fms-cs-mada'])
                 <span>VISA</span>
                 <span>Mastercard</span>
             </span>
