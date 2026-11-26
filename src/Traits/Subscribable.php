@@ -245,7 +245,14 @@ trait Subscribable
 
         $plan = $subscription->plan;
 
-        DB::transaction(function () use ($subscription, $days, $plan, $bonusDays) {
+        // Paying early must not cost the days already paid for: a running paid term is extended from its end date.
+        $isPaidTermRunning = $subscription->status === SubscriptionStatus::ACTIVE
+            && ! $subscription->onTrial()
+            && $subscription->ends_at?->isFuture() === true;
+
+        $termStart = $isPaidTermRunning ? $subscription->ends_at->copy() : now();
+
+        DB::transaction(function () use ($subscription, $days, $plan, $bonusDays, $isPaidTermRunning, $termStart) {
             // Only delete non-persistent module usages
             // Clean up module usages based on plan type
 
@@ -254,8 +261,8 @@ trait Subscribable
                 ->delete();
 
             $subscription->update([
-                'ends_at' => $this->calculateEndDate($plan, $days)->addDays($bonusDays),
-                'starts_at' => now(),
+                'ends_at' => $termStart->copy()->addDays($days ?? $plan->period)->addDays($bonusDays),
+                'starts_at' => $isPaidTermRunning ? $subscription->starts_at : now(),
                 'bonus_days' => $bonusDays,
                 'status' => SubscriptionStatus::ACTIVE,
                 'trial_ends_at' => null,
