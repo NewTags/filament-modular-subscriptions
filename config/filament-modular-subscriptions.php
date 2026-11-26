@@ -114,6 +114,32 @@ return [
         // charge with the platform account configured in `payment_methods` above;
         // bind a custom resolver to charge per-tenant merchant accounts (B2C).
         'credentials_resolver' => null,
+        // Look of the online card payment page (HyperPay). Any key left out keeps its default;
+        // style is 'card' (form inside a card) or 'plain'. Card number and CVV are drawn by the
+        // gateway, which only accepts web-safe fonts there, so their placeholders use Arial.
+        'checkout_theme' => [
+            'style' => 'card',
+            'font_family' => 'IBM Plex Sans Arabic',
+            'font_url' => 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap',
+            'page_background' => '#fafafa',
+            'surface' => '#ffffff',
+            'text' => '#18181b',
+            'muted' => '#71717a',
+            'border' => '#e4e4e7',
+            'subtle' => '#f4f4f5',
+            'card_from' => '#1f2937',
+            'card_via' => '#111827',
+            'card_to' => '#064e3b',
+            'card_glow' => 'rgba(16, 185, 129, 0.22)',
+            'card_label' => 'rgba(255, 255, 255, 0.72)',
+            'focus' => '#34d399',
+            'button' => '#16a34a',
+            'button_hover' => '#15803d',
+            'error' => '#f87171',
+            'error_text' => '#fecaca',
+            'placeholder' => '#a1a1aa',
+            'radius' => '0.5rem',
+        ],
     ],
     'font_path' => resource_path('fonts/Cairo'),
     'company_name' => 'إسم الشركة',
