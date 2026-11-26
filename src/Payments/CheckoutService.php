@@ -178,6 +178,10 @@ class CheckoutService
 
         $value = data_get($tenant, $path);
 
+        if ($value instanceof \BackedEnum) {
+            $value = $value->value;
+        }
+
         return filled($value) ? trim((string) $value) : null;
     }
 
