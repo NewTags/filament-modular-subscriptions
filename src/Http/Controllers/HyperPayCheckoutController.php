@@ -31,9 +31,12 @@ class HyperPayCheckoutController
         $gateway = $this->manager->gateway('hyperpay');
         [$checkoutId] = HyperPayGateway::splitChargeId($checkout->charge_id);
         $integrity = (string) $request->query('integrity', '');
+        $logo = config('filament-modular-subscriptions.checkout_logo');
 
         return response()->view('filament-modular-subscriptions::pages.hyperpay-checkout', [
             'checkout' => $checkout,
+            'logoUrl' => filled($logo) ? asset($logo) : null,
+            'logoAlt' => config('app.name'),
             'scriptUrl' => $gateway->widgetScriptUrl($checkoutId),
             'integrity' => preg_match('/^sha(256|384|512)-[A-Za-z0-9+\/=]+$/', $integrity) ? $integrity : null,
             'brands' => $gateway->brands(),

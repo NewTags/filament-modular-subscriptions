@@ -39,6 +39,8 @@ return [
     // Tenant model and attribute to be used for the subscription relationship
     // 'tenant_model' => App\Models\User::class,
     // 'tenant_attribute' => 'name',
+    // Logo of the business being paid, shown on the card payment page: public path or full URL (null = no logo)
+    'checkout_logo' => null,
     // user model
     // 'user_model' => App\Models\User::class,
     'resources' => [

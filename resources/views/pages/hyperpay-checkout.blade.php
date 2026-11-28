@@ -33,7 +33,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="color-scheme" content="light">
-    <title>{{ __('filament-modular-subscriptions::fms.payments.hyperpay.title', ['id' => $checkout->invoice_id]) }}</title>
+    <title>{{ __('filament-modular-subscriptions::fms.payments.hyperpay.title', ['id' => $checkout->invoice?->number ?? $checkout->invoice_id]) }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     @if (filled($theme['font_url']))
@@ -91,6 +91,8 @@
             box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 12px 32px -12px rgba(24, 24, 27, 0.12);
             padding: 1.75rem 1.5rem 1.25rem;
         }
+
+        .brand-logo { display: block; max-width: 10rem; max-height: 3.5rem; width: auto; height: auto; object-fit: contain; margin: 0 auto 1.25rem; }
 
         h1 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.25rem; }
 
@@ -252,7 +254,10 @@
 </head>
 <body>
     <main class="card">
-        <h1>{{ __('filament-modular-subscriptions::fms.payments.hyperpay.title', ['id' => $checkout->invoice_id]) }}</h1>
+        @if (filled($logoUrl ?? null))
+            <img class="brand-logo" src="{{ $logoUrl }}" alt="{{ $logoAlt }}">
+        @endif
+        <h1>{{ __('filament-modular-subscriptions::fms.payments.hyperpay.title', ['id' => $checkout->invoice?->number ?? $checkout->invoice_id]) }}</h1>
         <p class="intro">{{ __('filament-modular-subscriptions::fms.payments.hyperpay.intro') }}</p>
 
         <div class="summary">
@@ -294,6 +299,10 @@
             style: @js($theme['style']),
             paymentTarget: '_top',
             locale: @js(app()->getLocale()),
+            labels: {
+                submit: @js(__('filament-modular-subscriptions::fms.payments.hyperpay.pay_now')),
+                expiryDate: @js(__('filament-modular-subscriptions::fms.payments.hyperpay.expiry_date')),
+            },
             brandDetection: true,
             brandDetectionType: 'binlist',
             brandDetectionPriority: ['MADA', 'VISA', 'MASTER'],

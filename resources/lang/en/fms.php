@@ -840,6 +840,8 @@ return [
             'intro' => 'Enter your card details. Your bank may ask you to confirm the payment.',
             'accepted' => 'Accepted cards',
             'loading' => 'Loading the payment form…',
+            'pay_now' => 'Pay now',
+            'expiry_date' => 'Expiry date',
             'back' => 'Cancel and go back',
         ],
         'errors' => [
