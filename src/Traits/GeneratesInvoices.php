@@ -4,6 +4,7 @@ namespace NewTags\FilamentModularSubscriptions\Traits;
 
 use NewTags\FilamentModularSubscriptions\Enums\InvoiceStatus;
 use NewTags\FilamentModularSubscriptions\Events\InvoiceGenerated;
+use NewTags\FilamentModularSubscriptions\FmsPlugin;
 use NewTags\FilamentModularSubscriptions\Models\Invoice;
 use NewTags\FilamentModularSubscriptions\Models\Subscription;
 use Illuminate\Support\Carbon;
@@ -84,6 +85,15 @@ trait GeneratesInvoices
             $this->createPayAsYouGoItems($invoice, $subscription);
         } else {
             $this->createFixedPriceItem($invoice, $subscription, $plan);
+
+            foreach (FmsPlugin::extraInvoiceItems($subscription, (int) $plan->period) as $item) {
+                $invoice->items()->create([
+                    'description' => $item['description'],
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $item['unit_price'],
+                    'total' => round($item['quantity'] * $item['unit_price'], 2),
+                ]);
+            }
         }
 
         $nonCancelledInvoicesCount = $subscription->invoices()
