@@ -34,6 +34,10 @@ class FmsPlugin implements Plugin
 
     public static ?Closure $afterInvoicePaidUsing = null;
 
+    public static ?Closure $extraInvoiceItemsUsing = null;
+
+    public static ?Closure $standaloneInvoiceUsing = null;
+
     public ?Model $tenant = null;
 
     public array $cachedAlerts = [];
@@ -93,6 +97,48 @@ class FmsPlugin implements Plugin
         }
 
         return app()->call(static::$afterInvoicePaidUsing, ['invoice' => $invoice]);
+    }
+
+    /**
+     * Extra lines the app adds to a plan invoice after the plan's own line.
+     */
+    public function extraInvoiceItemsUsing(?Closure $callback = null): static
+    {
+        static::$extraInvoiceItemsUsing = $callback;
+
+        return $this;
+    }
+
+    /**
+     * @return array<int, array{description: string, quantity: int|float, unit_price: int|float}>
+     */
+    public static function extraInvoiceItems(Model $subscription, int $periodDays): array
+    {
+        if (static::$extraInvoiceItemsUsing === null) {
+            return [];
+        }
+
+        return app()->call(static::$extraInvoiceItemsUsing, ['subscription' => $subscription, 'periodDays' => $periodDays]);
+    }
+
+    /**
+     * Invoices the app issues on a subscription for something other than the plan: paying one
+     * never renews the subscription, and leaving one unpaid never holds back plan invoices.
+     */
+    public function standaloneInvoiceUsing(?Closure $callback = null): static
+    {
+        static::$standaloneInvoiceUsing = $callback;
+
+        return $this;
+    }
+
+    public static function isStandaloneInvoice(Model $invoice): bool
+    {
+        if (static::$standaloneInvoiceUsing === null) {
+            return false;
+        }
+
+        return (bool) app()->call(static::$standaloneInvoiceUsing, ['invoice' => $invoice]);
     }
 
     public static function getTenant(): mixed
