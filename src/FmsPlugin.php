@@ -17,7 +17,8 @@ use NewTags\FilamentModularSubscriptions\Models\Module;
 use NewTags\FilamentModularSubscriptions\Models\Subscription;
 use NewTags\FilamentModularSubscriptions\Pages\TenantSubscription;
 use NewTags\FilamentModularSubscriptions\Widgets\ModuleUsageWidget;
-use Outerweb\FilamentTranslatableFields\Filament\Plugins\FilamentTranslatableFieldsPlugin;
+use Outerweb\FilamentTranslatableFields\TranslatableFieldsPlugin;
+use Throwable;
 
 class FmsPlugin implements Plugin
 {
@@ -32,6 +33,10 @@ class FmsPlugin implements Plugin
     public static ?Closure $getTenantUsing = null;
 
     public static ?Closure $afterInvoicePaidUsing = null;
+
+    public static ?Closure $extraInvoiceItemsUsing = null;
+
+    public static ?Closure $standaloneInvoiceUsing = null;
 
     public ?Model $tenant = null;
 
@@ -94,6 +99,48 @@ class FmsPlugin implements Plugin
         return app()->call(static::$afterInvoicePaidUsing, ['invoice' => $invoice]);
     }
 
+    /**
+     * Extra lines the app adds to a plan invoice after the plan's own line.
+     */
+    public function extraInvoiceItemsUsing(?Closure $callback = null): static
+    {
+        static::$extraInvoiceItemsUsing = $callback;
+
+        return $this;
+    }
+
+    /**
+     * @return array<int, array{description: string, quantity: int|float, unit_price: int|float}>
+     */
+    public static function extraInvoiceItems(Model $subscription, int $periodDays): array
+    {
+        if (static::$extraInvoiceItemsUsing === null) {
+            return [];
+        }
+
+        return app()->call(static::$extraInvoiceItemsUsing, ['subscription' => $subscription, 'periodDays' => $periodDays]);
+    }
+
+    /**
+     * Invoices the app issues on a subscription for something other than the plan: paying one
+     * never renews the subscription, and leaving one unpaid never holds back plan invoices.
+     */
+    public function standaloneInvoiceUsing(?Closure $callback = null): static
+    {
+        static::$standaloneInvoiceUsing = $callback;
+
+        return $this;
+    }
+
+    public static function isStandaloneInvoice(Model $invoice): bool
+    {
+        if (static::$standaloneInvoiceUsing === null) {
+            return false;
+        }
+
+        return (bool) app()->call(static::$standaloneInvoiceUsing, ['invoice' => $invoice]);
+    }
+
     public static function getTenant(): mixed
     {
         return app()->call(static::$getTenantUsing ?? function () {
@@ -105,7 +152,7 @@ class FmsPlugin implements Plugin
     {
         if (! $this->onTenantPanel) {
             $panel
-                ->plugin(FilamentTranslatableFieldsPlugin::make())
+                ->plugin(TranslatableFieldsPlugin::make())
                 ->resources(config('filament-modular-subscriptions.resources'));
         } else {
             $panel
@@ -114,7 +161,7 @@ class FmsPlugin implements Plugin
                     MenuItem::make()
                         ->label(fn () => $this->getSubscriptionNavigationLabel())
                         ->url(fn () => TenantSubscription::getUrl())
-                        ->color(fn () => Color::Emerald)
+                        ->color('success')
                         ->visible(fn () => $this->subscriptionPageInTenantMenu && $this->canSeeTenantSubscription())
                         ->icon('heroicon-o-credit-card'),
                 ])
@@ -201,7 +248,7 @@ class FmsPlugin implements Plugin
                 now()->addMinutes(60),
                 fn () => $tenant->admins()->where('users.id', $auth->id)->exists()
             );
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return false;
         }
     }

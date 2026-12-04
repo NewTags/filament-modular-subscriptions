@@ -3,8 +3,10 @@
 namespace NewTags\FilamentModularSubscriptions\Commands\Concerns;
 
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Support\Facades\Log;
 use NewTags\FilamentModularSubscriptions\Enums\InvoiceStatus;
+use NewTags\FilamentModularSubscriptions\FmsPlugin;
 use NewTags\FilamentModularSubscriptions\Enums\PaymentStatus;
 use NewTags\FilamentModularSubscriptions\Enums\SubscriptionStatus;
 use NewTags\FilamentModularSubscriptions\Models\Invoice;
@@ -124,7 +126,9 @@ trait CanGenerateInvoices
             ->where(function ($query) {
                 $query->where('status', InvoiceStatus::PARTIALLY_PAID)
                     ->orWhere('status', InvoiceStatus::UNPAID);
-            })->exists();
+            })
+            ->get()
+            ->contains(fn ($invoice): bool => ! FmsPlugin::isStandaloneInvoice($invoice));
     }
 
     protected function shouldGeneratePayAsYouGoInvoice($subscription, $plan, $today): bool
@@ -137,7 +141,8 @@ trait CanGenerateInvoices
             return ! $subscription->invoices()
                 ->whereMonth('created_at', $today->month)
                 ->whereYear('created_at', $today->year)
-                ->exists();
+                ->get()
+                ->contains(fn ($invoice): bool => ! FmsPlugin::isStandaloneInvoice($invoice));
         }
 
         return false;
@@ -152,16 +157,17 @@ trait CanGenerateInvoices
         if ($subscription->ends_at && $today->gte($subscription->ends_at)) {
             return ! $subscription->invoices
                 ->whereBetween('created_at', [
-                    $subscription->ends_at->startOfMonth(),
-                    $subscription->ends_at->endOfMonth(),
+                    $subscription->ends_at->copy()->startOfMonth(),
+                    $subscription->ends_at->copy()->endOfMonth(),
                 ])
-                ->count();
+                ->contains(fn ($invoice): bool => ! FmsPlugin::isStandaloneInvoice($invoice));
         }
 
         if ($subscription->status === SubscriptionStatus::ACTIVE) {
             return ! $subscription->invoices()
                 ->whereDate('created_at', $today->toDateString())
-                ->exists();
+                ->get()
+                ->contains(fn ($invoice): bool => ! FmsPlugin::isStandaloneInvoice($invoice));
         }
 
         return false;

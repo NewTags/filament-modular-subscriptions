@@ -131,6 +131,8 @@ class InvoiceService
                 'quantity' => 1,
                 'unit_price' => round((float) $plan->price, 2),
             ];
+
+            array_push($items, ...FmsPlugin::extraInvoiceItems($subscription, (int) $plan->period));
         }
 
         $hasNoInvoicesYet = $subscription->invoices()
@@ -254,7 +256,7 @@ class InvoiceService
 
             FmsPlugin::runAfterInvoicePaid($invoice);
 
-            if ($subscription && $subscription->plan_id) {
+            if ($subscription && $subscription->plan_id && ! FmsPlugin::isStandaloneInvoice($invoice)) {
                 $oldPlanId = $subscription->plan_id;
                 $subscription->renew(bonusDays: (int) $invoice->bonus_days);
 
